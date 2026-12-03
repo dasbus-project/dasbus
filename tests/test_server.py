@@ -123,10 +123,20 @@ class DBusServerTestCase(unittest.TestCase):
             <interface name="Interface" />
         </node>
         """)
-        self.message_bus.connection.register_object.assert_called()
+        self.message_bus.connection.register_object_with_closures2.assert_called()
 
         self.handler.disconnect_object()
         self.message_bus.connection.unregister_object.assert_called()
+
+    def test_register_with_older_gio(self):
+        """Keep supporting Gio without the newer closure registration API."""
+        del self.message_bus.connection.register_object_with_closures2
+        self._publish_object("""
+        <node>
+            <interface name="Interface" />
+        </node>
+        """)
+        self.message_bus.connection.register_object.assert_called_once()
 
     def test_method(self):
         """Test the method publishing."""

@@ -74,8 +74,12 @@ class GLibServer(object):
                 "No DBus interfaces for registration."
             )
 
+        register = getattr(connection, "register_object_with_closures2", None)
+        if register is None:
+            register = connection.register_object
+
         for interface_info in node_info.interfaces:
-            registration_id = connection.register_object(
+            registration_id = register(
                 object_path,
                 interface_info,
                 method_call_closure,
